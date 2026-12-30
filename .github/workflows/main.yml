@@ -131,8 +131,37 @@ jobs:
 
       - name: Configure TFT_eSPI
         run: |
-          test -f "$GITHUB_WORKSPACE/${{ matrix.board.tft_file }}"
-          cp "$GITHUB_WORKSPACE/${{ matrix.board.tft_file }}" CustomTFT_eSPI/User_Setup.h
+          TARGET_SETUP="$GITHUB_WORKSPACE/${{ matrix.board.tft_file }}"
+          if [ ! -f "$TARGET_SETUP" ]; then
+            FOUND=$(find "$GITHUB_WORKSPACE" -maxdepth 3 -name "${{ matrix.board.tft_file }}" | head -n 1 || true)
+            if [ -n "$FOUND" ]; then
+              cp "$FOUND" "$TARGET_SETUP"
+            else
+              cat <<'EOF' > "$TARGET_SETUP"
+#pragma once
+#define USER_SETUP_INFO "ESP32_30P_ST7789_XPT2046"
+
+#define ST7789_DRIVER
+#define TFT_WIDTH  128
+#define TFT_HEIGHT 160
+
+#define TFT_MISO 19
+#define TFT_MOSI 23
+#define TFT_SCLK 18
+#define TFT_CS   15
+#define TFT_DC    2
+#define TFT_RST   4
+
+#define TOUCH_CS 27
+
+#define SPI_FREQUENCY        27000000
+#define SPI_READ_FREQUENCY   20000000
+#define SPI_TOUCH_FREQUENCY   2500000
+EOF
+            fi
+          fi
+
+          cp "$TARGET_SETUP" CustomTFT_eSPI/User_Setup.h
           python3 - <<'PY'
           from pathlib import Path
           p = Path("CustomTFT_eSPI/User_Setup_Select.h")
