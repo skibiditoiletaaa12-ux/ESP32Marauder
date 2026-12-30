@@ -13,6 +13,7 @@
   //#define ALLOW_UNVERIFIED_SD_UPDATE
 
   //// BOARD TARGETS
+  #define MARAUDER_ESP32_30P_18TFT
   //#define MARAUDER_M5STICKC
   //#define MARAUDER_M5STICKCP2
   //#define MARAUDER_M5STACK_CORE2_AWS
@@ -83,6 +84,8 @@
   #define MODE_CUSTOM 4
 
   //// HARDWARE NAMES
+  #elif defined(MARAUDER_ESP32_30P_18TFT)
+    #define HARDWARE_NAME "ESP32 30P 1.8 TFT"
   #ifdef MARAUDER_M5STICKC
     #define HARDWARE_NAME "M5Stick-C Plus"
   #elif defined(MARAUDER_M5STICKCP2)
@@ -168,6 +171,20 @@
   //// END FCC MODULE IDENTIFIERS
 
  //// BOARD FEATURES
+#ifdef MARAUDER_ESP32_30P_18TFT
+   #define HAS_TOUCH
+   #define HAS_BT
+   #define HAS_SCREEN
+   #define HAS_MINI_SCREEN
+   #define HAS_SD
+   #define USE_SD
+   #define HAS_NIMBLE_2
+   #define HAS_IDF_3
+   #define HAS_DIRECT_UPLOAD
+   #define HAS_NRF24
+   #define NRF24_CE_PIN  22
+   #define NRF24_CSN_PIN 21
+ #endif
  #if defined(DUAL_MINI_C5)
     #define MARAUDER_MINI_V3
  #endif
@@ -518,6 +535,60 @@
     //#define HAS_GPS
     //#define HAS_NIMBLE_2
   #endif
+
+  #ifdef MARAUDER_ESP32_30P_18TFT
+    #define CHAN_PER_PAGE 7
+    #define SCREEN_CHAR_WIDTH 26
+    #define TFT_MISO 19
+    #define TFT_MOSI 23
+    #define TFT_SCLK 18
+    #define TFT_CS 15
+    #define TFT_DC 2
+    #define TFT_RST 4
+    #define TOUCH_CS 27
+    #define TOUCH_IRQ 33
+    #define SD_CS 5
+ 
+    #define SCREEN_BUFFER
+    #define MAX_SCREEN_BUFFER 9
+    #define BANNER_TEXT_SIZE 1
+    #define TFT_WIDTH 128
+    #define TFT_HEIGHT 160
+    #define GRAPH_VERT_LIM (TFT_HEIGHT / 2 - 1)
+    #define EXT_BUTTON_WIDTH 0
+    #define SCREEN_ORIENTATION 1
+    #define CHAR_WIDTH 6
+    #define SCREEN_WIDTH TFT_HEIGHT
+    #define SCREEN_HEIGHT TFT_WIDTH
+    #define HEIGHT_1 TFT_WIDTH
+    #define WIDTH_1 TFT_WIDTH
+    #define STANDARD_FONT_CHAR_LIMIT (SCREEN_WIDTH / 6)
+    #define TEXT_HEIGHT 10
+    #define BOT_FIXED_AREA 0
+    #define TOP_FIXED_AREA 16
+    #define YMAX TFT_HEIGHT
+    #define minimum(a,b) (((a) < (b)) ? (a) : (b))
+    #define MENU_FONT NULL
+    #define BUTTON_SCREEN_LIMIT 6
+    #define BUTTON_ARRAY_LEN BUTTON_SCREEN_LIMIT
+    #define STATUS_BAR_WIDTH 12
+    #define LVGL_TICK_PERIOD 6
+    #define STATUSBAR_COLOR 0x4A49
+
+    #define BANNER_TIME 50
+    #define COMMAND_PREFIX "!"
+    #define KEY_X (SCREEN_WIDTH / 2)
+    #define KEY_Y 24
+    #define KEY_W SCREEN_WIDTH
+    #define KEY_H 18
+    #define KEY_SPACING_X 0
+    #define KEY_SPACING_Y 1
+    #define KEY_TEXTSIZE 1
+    #define ICON_W 16
+    #define ICON_H 16
+    #define BUTTON_PADDING 6
+  #endif
+
 
   #ifdef MARAUDER_FLIPPER
     #define HAS_FLIPPER_LED
