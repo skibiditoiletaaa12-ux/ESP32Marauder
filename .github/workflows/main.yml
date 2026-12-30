@@ -138,26 +138,26 @@ jobs:
               cp "$FOUND" "$TARGET_SETUP"
             else
               cat <<'EOF' > "$TARGET_SETUP"
-          #pragma once
-          #define USER_SETUP_INFO "ESP32_30P_ST7789_XPT2046"
+#pragma once
+#define USER_SETUP_INFO "ESP32_30P_ST7789_XPT2046"
 
-          #define ST7789_DRIVER
-          #define TFT_WIDTH  128
-          #define TFT_HEIGHT 160
+#define ST7789_DRIVER
+#define TFT_WIDTH  128
+#define TFT_HEIGHT 160
 
-          #define TFT_MISO 19
-          #define TFT_MOSI 23
-          #define TFT_SCLK 18
-          #define TFT_CS   15
-          #define TFT_DC    2
-          #define TFT_RST   4
+#define TFT_MISO 19
+#define TFT_MOSI 23
+#define TFT_SCLK 18
+#define TFT_CS   15
+#define TFT_DC    2
+#define TFT_RST   4
 
-          #define TOUCH_CS 27
+#define TOUCH_CS 27
 
-          #define SPI_FREQUENCY        27000000
-          #define SPI_READ_FREQUENCY   20000000
-          #define SPI_TOUCH_FREQUENCY   2500000
-          EOF
+#define SPI_FREQUENCY        27000000
+#define SPI_READ_FREQUENCY   20000000
+#define SPI_TOUCH_FREQUENCY   2500000
+EOF
             fi
           fi
 
@@ -175,12 +175,19 @@ jobs:
               p.write_text(txt, encoding="utf-8")
           PY
 
-      - name: Link Custom Libraries
+      - name: Install Custom Libraries
         run: |
           mkdir -p "$HOME/Arduino/libraries"
           for d in Custom*; do
-            ln -sfn "$GITHUB_WORKSPACE/$d" "$HOME/Arduino/libraries/${d#Custom}"
+            name="${d#Custom}"
+            rm -rf "$HOME/Arduino/libraries/$name"
+            cp -r "$GITHUB_WORKSPACE/$d" "$HOME/Arduino/libraries/$name"
+            if [ ! -f "$HOME/Arduino/libraries/$name/library.properties" ]; then
+              printf "name=%s\nversion=1.0.0\nauthor=Custom\nmaintainer=Custom\nsentence=Custom library\nparagraph=Custom library\ncategory=Uncategorized\nurl=https://example.com\narchitectures=esp32\n" "$name" > "$HOME/Arduino/libraries/$name/library.properties"
+            fi
           done
+          export PATH="$HOME/.local/bin:$PATH"
+          arduino-cli lib list
 
       - name: Compile Marauder
         run: |
@@ -188,8 +195,8 @@ jobs:
           arduino-cli compile \
             --fqbn ${{ matrix.board.fbqn }} \
             --build-path ./build_out \
-            --warnings none \
-            --build-property "compiler.cpp.extra_flags=-D${{ matrix.board.flag }}" \
+            --verbose \
+            --build-property "compiler.cpp.extra_flags=-D${{ matrix.board.flag }} -include $GITHUB_WORKSPACE/esp32_marauder/configs.h" \
             ./esp32_marauder/esp32_marauder.ino
 
       - name: Upload Artifact
