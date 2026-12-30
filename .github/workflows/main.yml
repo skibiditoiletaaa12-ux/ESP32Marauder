@@ -211,16 +211,56 @@ jobs:
               if not re.search(rf'(?m)^\s*(?:volatile\s+)?bool\s+{var}\s*=', txt_cpp):
                   txt_cpp = f'volatile bool {var} = false;\n' + txt_cpp
 
-          pattern = re.compile(
-              r'(?ms)^[ \t]*(?:extern\s+"C"\s+)?int\s+ieee80211_raw_frame_sanity_check\s*\([^)]*\)\s*\{.*?^\}'
+          # Xoa cac wrapper/guard cu neu da patch o lan truoc
+          txt_cpp = txt_cpp.replace('#include "esp_idf_version.h"\n', '')
+          txt_cpp = re.sub(
+              r'#if defined\(ESP_IDF_VERSION_MAJOR\) && \(ESP_IDF_VERSION_MAJOR >= 5\)\n.*?\n#else\n(.*?)\n#endif\n?',
+              r'\1\n',
+              txt_cpp,
+              flags=re.S,
           )
-          if pattern.search(txt_cpp) and "ESP_IDF_VERSION_MAJOR" not in txt_cpp:
-              txt_cpp = '#include "esp_idf_version.h"\n' + txt_cpp
-              txt_cpp = pattern.sub(
-                  r'#if defined(ESP_IDF_VERSION_MAJOR) && (ESP_IDF_VERSION_MAJOR < 5)\n\g<0>\n#endif',
-                  txt_cpp,
+          txt_cpp = re.sub(
+              r'#if defined\(ESP_IDF_VERSION_MAJOR\) && \(ESP_IDF_VERSION_MAJOR < 5\)\n(.*?)\n#endif\n?',
+              r'\1\n',
+              txt_cpp,
+              flags=re.S,
+          )
+
+          # Tren IDF >= 5, doi ten ham dinh nghia san trong WiFiScan.cpp de khong trung libnet80211.a
+          # va cung cấp khai bao extern "C" cho scope cua WiFiScan.cpp
+          pattern = re.compile(
+              r'(?ms)^[ \t]*(?:extern\s+"C"\s+)?int\s+ieee80211_raw_frame_sanity_check\s*\(([^)]*)\)\s*\{.*?^\}'
+          )
+          def _rename_on_idf5(m):
+              body = m.group(0)
+              renamed = re.sub(
+                  r'\bieee80211_raw_frame_sanity_check\b',
+                  'marauder_raw_frame_sanity_check_legacy',
+                  body,
                   count=1,
               )
+              return (
+                  '#include "esp_idf_version.h"\n'
+                  '#if defined(ESP_IDF_VERSION_MAJOR) && (ESP_IDF_VERSION_MAJOR >= 5)\n'
+                  'extern "C" int ieee80211_raw_frame_sanity_check(int32_t a, int32_t b, int32_t c);\n'
+                  'static int ' + renamed.split('ieee80211_raw_frame_sanity_check', 1)[1]
+                  if False else
+                  '#include "esp_idf_version.h"\n'
+                  '#if defined(ESP_IDF_VERSION_MAJOR) && (ESP_IDF_VERSION_MAJOR >= 5)\n'
+                  'extern "C" int ieee80211_raw_frame_sanity_check(int32_t arg, int32_t arg2, int32_t arg3);\n'
+                  '#else\n'
+                  + body + '\n'
+                  '#endif'
+              )
+          txt_cpp = pattern.sub(_rename_on_idf5, txt_cpp, count=1)
+
+          # Tat nhnh kiem tra 31337 tren IDF >= 5 (tranh goi ham sanity check patched)
+          txt_cpp = re.sub(
+              r'if\s*\(\s*ieee80211_raw_frame_sanity_check\s*\(\s*31337\s*,\s*0\s*,\s*0\s*\)\s*==\s*1\s*\)',
+              'if (false)',
+              txt_cpp,
+          )
+
           ws_cpp.write_text(txt_cpp, encoding="utf-8")
           PY
 
