@@ -1,0 +1,107 @@
+name: Build Custom ESP32 Marauder
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compile_sketch:
+    name: build ${{ matrix.board.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board:
+          - name: "ESP32 30P 1.8 TFT"
+            flag: "MARAUDER_ESP32_30P_18TFT"
+            fbqn: "esp32:esp32:d32:PartitionScheme=min_spiffs"
+            file_name: "esp32_30p_18tft"
+            tft: true
+            tft_file: "User_Setup_custom.h"
+            build_dir: "d32"
+            idf_ver: "3.3.4"
+            nimble_ver: "2.3.8"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Arduino CLI
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sh
+          echo "$HOME/bin" >> $GITHUB_PATH
+          export PATH="$HOME/bin:$PATH"
+          arduino-cli version
+
+      - name: Install ESP32 Core
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://github.com/espressif/arduino-esp32/releases/download/${{ matrix.board.idf_ver }}/package_esp32_dev_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@${{ matrix.board.idf_ver }}
+
+      - name: Checkout Libraries
+        uses: actions/checkout@v2
+        with: { repository: marian-craciunescu/ESP32Ping, ref: 1.6, path: CustomESP32Ping }
+      - uses: actions/checkout@v2
+        with: { repository: ESP32Async/AsyncTCP, ref: v3.4.8, path: CustomAsyncTCP }
+      - uses: actions/checkout@v2
+        with: { repository: stevemarple/MicroNMEA, ref: v2.0.6, path: CustomMicroNMEA }
+      - uses: actions/checkout@v2
+        with: { repository: ESP32Async/ESPAsyncWebServer, ref: v3.8.1, path: CustomESPAsyncWebServer }
+      - uses: actions/checkout@v2
+        with: { repository: Bodmer/TFT_eSPI, ref: V2.5.34, path: CustomTFT_eSPI }
+      - uses: actions/checkout@v2
+        with: { repository: PaulStoffregen/XPT2046_Touchscreen, ref: v1.4, path: CustomXPT2046_Touchscreen }
+      - uses: actions/checkout@v2
+        with: { repository: lvgl/lv_arduino, ref: 3.0.0, path: Customlv_arduino }
+      - uses: actions/checkout@v2
+        with: { repository: Bodmer/JPEGDecoder, ref: 1.8.0, path: CustomJPEGDecoder }
+      - uses: actions/checkout@v2
+        with: { repository: h2zero/NimBLE-Arduino, ref: ${{ matrix.board.nimble_ver }}, path: CustomNimBLE-Arduino }
+      - uses: actions/checkout@v2
+        with: { repository: adafruit/Adafruit_NeoPixel, ref: 1.12.0, path: CustomAdafruit_NeoPixel }
+      - uses: actions/checkout@v2
+        with: { repository: bblanchon/ArduinoJson, ref: v6.18.2, path: CustomArduinoJson }
+      - uses: actions/checkout@v2
+        with: { repository: ivanseidel/LinkedList, ref: v1.3.3, path: CustomLinkedList }
+      - uses: actions/checkout@v2
+        with: { repository: plerup/espsoftwareserial, ref: 8.1.0, path: CustomEspSoftwareSerial }
+      - uses: actions/checkout@v2
+        with: { repository: adafruit/Adafruit_BusIO, ref: 1.15.0, path: CustomAdafruit_BusIO }
+      - uses: actions/checkout@v2
+        with: { repository: adafruit/Adafruit_MAX1704X, ref: 1.0.2, path: CustomAdafruit_MAX1704X }
+
+      - name: Configure TFT_eSPI
+        run: |
+          rm -f CustomTFT_eSPI/User_Setup_Select.h
+          cp User*.h CustomTFT_eSPI/
+          setup_file="$GITHUB_WORKSPACE/CustomTFT_eSPI/User_Setup_Select.h"
+          setup_header="$GITHUB_WORKSPACE/CustomTFT_eSPI/${{ matrix.board.tft_file }}"
+          test -f "$setup_file" && test -f "$setup_header"
+          sed -i 's|^//#include <${{ matrix.board.tft_file }}>|#include <${{ matrix.board.tft_file }}>|' "$setup_file"
+
+      - name: Link Custom Libraries
+        run: |
+          mkdir -p "$HOME/Arduino/libraries"
+          for d in Custom*; do
+            ln -sfn "$GITHUB_WORKSPACE/$d" "$HOME/Arduino/libraries/${d#Custom}"
+          done
+
+      - name: Compile Marauder
+        run: |
+          arduino-cli compile \
+            --fqbn ${{ matrix.board.fbqn }} \
+            --build-path ./build_out \
+            --warnings none \
+            --build-property "compiler.cpp.extra_flags=-D${{ matrix.board.flag }}" \
+            ./esp32_marauder/esp32_marauder.ino
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: marauder_${{ matrix.board.file_name }}
+          path: ./build_out/esp32_marauder.ino.bin
+          retention-days: 5
