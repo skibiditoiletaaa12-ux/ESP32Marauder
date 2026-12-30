@@ -162,4 +162,19 @@
   #define TFTSILVER 0xC618
 #endif
 
+// Remaining menu palette aliases (RGB565)
+#ifndef TFTPURPLE
+  #define TFTPURPLE 0x780F
+#endif
+#ifndef TFTVIOLET
+  #define TFTVIOLET 0x915C
+#endif
+#ifndef TFTGREY
+  #define TFTGREY 0xC618
+#endif
+#ifndef TFTGRAY
+  #define TFTGRAY 0xC618
+#endif
+
+
 #endif
