@@ -94,4 +94,11 @@
 #define ICON_H 16
 #define BUTTON_PADDING 6
 
+// Buffer & graph limits
+#define DISPLAY_BUFFER_LIMIT 20
+#define DUAL_BAND_CHANNELS 51
+#define PKT_HALF (HEIGHT_1 / 2)
+#define PKT_AXIS_W (SCREEN_WIDTH - 20)
+
+
 #endif
