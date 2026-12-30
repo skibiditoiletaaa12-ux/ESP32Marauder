@@ -3,9 +3,6 @@ name: Build Custom ESP32 Marauder
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   compile_sketch:
     name: build ${{ matrix.board.name }}
@@ -18,9 +15,7 @@ jobs:
             flag: MARAUDER_ESP32_30P_18TFT
             fbqn: esp32:esp32:d32:PartitionScheme=min_spiffs
             file_name: esp32_30p_18tft
-            tft: true
             tft_file: User_Setup_custom.h
-            build_dir: d32
             idf_ver: 3.3.4
             nimble_ver: 2.3.8
 
@@ -30,14 +25,15 @@ jobs:
 
       - name: Install Arduino CLI
         run: |
-          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sh
-          echo "$HOME/bin" >> $GITHUB_PATH
-          export PATH="$HOME/bin:$PATH"
-          arduino-cli version
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR="$HOME/.local/bin" sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/arduino-cli" version
 
       - name: Install ESP32 Core
         run: |
-          arduino-cli config init
+          export PATH="$HOME/.local/bin:$PATH"
+          arduino-cli config init --overwrite
           arduino-cli config add board_manager.additional_urls https://github.com/espressif/arduino-esp32/releases/download/${{ matrix.board.idf_ver }}/package_esp32_dev_index.json
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@${{ matrix.board.idf_ver }}
@@ -135,12 +131,20 @@ jobs:
 
       - name: Configure TFT_eSPI
         run: |
-          rm -f CustomTFT_eSPI/User_Setup_Select.h
-          cp User*.h CustomTFT_eSPI/
-          setup_file="$GITHUB_WORKSPACE/CustomTFT_eSPI/User_Setup_Select.h"
-          setup_header="$GITHUB_WORKSPACE/CustomTFT_eSPI/${{ matrix.board.tft_file }}"
-          test -f "$setup_file" && test -f "$setup_header"
-          sed -i 's|^//#include <${{ matrix.board.tft_file }}>|#include <${{ matrix.board.tft_file }}>|' "$setup_file"
+          test -f "$GITHUB_WORKSPACE/${{ matrix.board.tft_file }}"
+          cp "$GITHUB_WORKSPACE/${{ matrix.board.tft_file }}" CustomTFT_eSPI/User_Setup.h
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("CustomTFT_eSPI/User_Setup_Select.h")
+          if p.exists():
+              txt = p.read_text(encoding="utf-8", errors="ignore")
+              txt = "\n".join(
+                  line for line in txt.splitlines()
+                  if not line.strip().startswith("#include <User_Setup_")
+              )
+              txt += '\n#include "User_Setup.h"\n'
+              p.write_text(txt, encoding="utf-8")
+          PY
 
       - name: Link Custom Libraries
         run: |
@@ -151,6 +155,7 @@ jobs:
 
       - name: Compile Marauder
         run: |
+          export PATH="$HOME/.local/bin:$PATH"
           arduino-cli compile \
             --fqbn ${{ matrix.board.fbqn }} \
             --build-path ./build_out \
