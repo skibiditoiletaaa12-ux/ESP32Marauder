@@ -13,7 +13,7 @@ jobs:
         board:
           - name: ESP32 30P 1.8 TFT
             flag: MARAUDER_ESP32_30P_18TFT
-            fbqn: esp32:esp32:d32:PartitionScheme=huge_app
+            fbqn: esp32:esp32:esp32:PartitionScheme=huge_app
             file_name: esp32_30p_18tft
             tft_file: User_Setup_custom.h
             idf_ver: 3.3.4
