@@ -260,9 +260,20 @@ jobs:
             --build-property "compiler.cpp.extra_flags=-D${{ matrix.board.flag }}" \
             ./esp32_marauder/esp32_marauder.ino
 
+      - name: Package Flash Bundle
+        run: |
+          mkdir -p ./flash_bundle
+          cp ./build_out/esp32_marauder.ino.bin ./flash_bundle/
+          for f in ./build_out/*.bootloader.bin ./build_out/*.partitions.bin ./build_out/bootloader.bin ./build_out/partitions.bin; do
+            [ -f "$f" ] && cp "$f" ./flash_bundle/ || true
+          done
+          BOOT_APP0="$HOME/.arduino15/packages/esp32/hardware/esp32/${{ matrix.board.idf_ver }}/tools/partitions/boot_app0.bin"
+          [ -f "$BOOT_APP0" ] && cp "$BOOT_APP0" ./flash_bundle/boot_app0.bin || true
+          ls -lh ./flash_bundle
+
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: marauder_${{ matrix.board.file_name }}
-          path: ./build_out/esp32_marauder.ino.bin
+          path: ./flash_bundle/*.bin
           retention-days: 5
