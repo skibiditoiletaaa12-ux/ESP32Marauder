@@ -110,4 +110,56 @@
 #define PKT_HALF (HEIGHT_1 / 2)
 #define PKT_AXIS_W (SCREEN_WIDTH - 20)
 
+// LED modes
+#ifndef MODE_OFF
+  #define MODE_OFF 0
+#endif
+#ifndef MODE_RAINBOW
+  #define MODE_RAINBOW 1
+#endif
+#ifndef MODE_ATTACK
+  #define MODE_ATTACK 2
+#endif
+#ifndef MODE_SNIFF
+  #define MODE_SNIFF 3
+#endif
+#ifndef MODE_CUSTOM
+  #define MODE_CUSTOM 4
+#endif
+
+// Menu palette aliases (RGB565)
+#ifndef TFTLIGHTGREY
+  #define TFTLIGHTGREY 0xC618
+#endif
+#ifndef TFTDARKGREY
+  #define TFTDARKGREY 0x7BEF
+#endif
+#ifndef TFT_FARTGRAY
+  #define TFT_FARTGRAY TFTDARKGREY
+#endif
+#ifndef TFTCYAN
+  #define TFTCYAN 0x07FF
+#endif
+#ifndef TFTMAGENTA
+  #define TFTMAGENTA 0xF81F
+#endif
+#ifndef TFTWHITE
+  #define TFTWHITE 0xFFFF
+#endif
+#ifndef TFTLIME
+  #define TFTLIME 0xAFE0
+#endif
+#ifndef TFTSKYBLUE
+  #define TFTSKYBLUE 0x867D
+#endif
+#ifndef TFTNAVY
+  #define TFTNAVY 0x000F
+#endif
+#ifndef TFTBLUE
+  #define TFTBLUE 0x001F
+#endif
+#ifndef TFTSILVER
+  #define TFTSILVER 0xC618
+#endif
+
 #endif
