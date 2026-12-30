@@ -14,15 +14,15 @@ jobs:
       fail-fast: false
       matrix:
         board:
-          - name: "ESP32 30P 1.8 TFT"
-            flag: "MARAUDER_ESP32_30P_18TFT"
-            fbqn: "esp32:esp32:d32:PartitionScheme=min_spiffs"
-            file_name: "esp32_30p_18tft"
+          - name: ESP32 30P 1.8 TFT
+            flag: MARAUDER_ESP32_30P_18TFT
+            fbqn: esp32:esp32:d32:PartitionScheme=min_spiffs
+            file_name: esp32_30p_18tft
             tft: true
-            tft_file: "User_Setup_custom.h"
-            build_dir: "d32"
-            idf_ver: "3.3.4"
-            nimble_ver: "2.3.8"
+            tft_file: User_Setup_custom.h
+            build_dir: d32
+            idf_ver: 3.3.4
+            nimble_ver: 2.3.8
 
     steps:
       - name: Checkout Code
@@ -43,36 +43,95 @@ jobs:
           arduino-cli core install esp32:esp32@${{ matrix.board.idf_ver }}
 
       - name: Checkout Libraries
-        uses: actions/checkout@v2
-        with: { repository: marian-craciunescu/ESP32Ping, ref: 1.6, path: CustomESP32Ping }
-      - uses: actions/checkout@v2
-        with: { repository: ESP32Async/AsyncTCP, ref: v3.4.8, path: CustomAsyncTCP }
-      - uses: actions/checkout@v2
-        with: { repository: stevemarple/MicroNMEA, ref: v2.0.6, path: CustomMicroNMEA }
-      - uses: actions/checkout@v2
-        with: { repository: ESP32Async/ESPAsyncWebServer, ref: v3.8.1, path: CustomESPAsyncWebServer }
-      - uses: actions/checkout@v2
-        with: { repository: Bodmer/TFT_eSPI, ref: V2.5.34, path: CustomTFT_eSPI }
-      - uses: actions/checkout@v2
-        with: { repository: PaulStoffregen/XPT2046_Touchscreen, ref: v1.4, path: CustomXPT2046_Touchscreen }
-      - uses: actions/checkout@v2
-        with: { repository: lvgl/lv_arduino, ref: 3.0.0, path: Customlv_arduino }
-      - uses: actions/checkout@v2
-        with: { repository: Bodmer/JPEGDecoder, ref: 1.8.0, path: CustomJPEGDecoder }
-      - uses: actions/checkout@v2
-        with: { repository: h2zero/NimBLE-Arduino, ref: ${{ matrix.board.nimble_ver }}, path: CustomNimBLE-Arduino }
-      - uses: actions/checkout@v2
-        with: { repository: adafruit/Adafruit_NeoPixel, ref: 1.12.0, path: CustomAdafruit_NeoPixel }
-      - uses: actions/checkout@v2
-        with: { repository: bblanchon/ArduinoJson, ref: v6.18.2, path: CustomArduinoJson }
-      - uses: actions/checkout@v2
-        with: { repository: ivanseidel/LinkedList, ref: v1.3.3, path: CustomLinkedList }
-      - uses: actions/checkout@v2
-        with: { repository: plerup/espsoftwareserial, ref: 8.1.0, path: CustomEspSoftwareSerial }
-      - uses: actions/checkout@v2
-        with: { repository: adafruit/Adafruit_BusIO, ref: 1.15.0, path: CustomAdafruit_BusIO }
-      - uses: actions/checkout@v2
-        with: { repository: adafruit/Adafruit_MAX1704X, ref: 1.0.2, path: CustomAdafruit_MAX1704X }
+        uses: actions/checkout@v4
+        with:
+          repository: marian-craciunescu/ESP32Ping
+          ref: 1.6
+          path: CustomESP32Ping
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ESP32Async/AsyncTCP
+          ref: v3.4.8
+          path: CustomAsyncTCP
+
+      - uses: actions/checkout@v4
+        with:
+          repository: stevemarple/MicroNMEA
+          ref: v2.0.6
+          path: CustomMicroNMEA
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ESP32Async/ESPAsyncWebServer
+          ref: v3.8.1
+          path: CustomESPAsyncWebServer
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Bodmer/TFT_eSPI
+          ref: V2.5.34
+          path: CustomTFT_eSPI
+
+      - uses: actions/checkout@v4
+        with:
+          repository: PaulStoffregen/XPT2046_Touchscreen
+          ref: v1.4
+          path: CustomXPT2046_Touchscreen
+
+      - uses: actions/checkout@v4
+        with:
+          repository: lvgl/lv_arduino
+          ref: 3.0.0
+          path: Customlv_arduino
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Bodmer/JPEGDecoder
+          ref: 1.8.0
+          path: CustomJPEGDecoder
+
+      - uses: actions/checkout@v4
+        with:
+          repository: h2zero/NimBLE-Arduino
+          ref: ${{ matrix.board.nimble_ver }}
+          path: CustomNimBLE-Arduino
+
+      - uses: actions/checkout@v4
+        with:
+          repository: adafruit/Adafruit_NeoPixel
+          ref: 1.12.0
+          path: CustomAdafruit_NeoPixel
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bblanchon/ArduinoJson
+          ref: v6.18.2
+          path: CustomArduinoJson
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ivanseidel/LinkedList
+          ref: v1.3.3
+          path: CustomLinkedList
+
+      - uses: actions/checkout@v4
+        with:
+          repository: plerup/espsoftwareserial
+          ref: 8.1.0
+          path: CustomEspSoftwareSerial
+
+      - uses: actions/checkout@v4
+        with:
+          repository: adafruit/Adafruit_BusIO
+          ref: 1.15.0
+          path: CustomAdafruit_BusIO
+
+      - uses: actions/checkout@v4
+        with:
+          repository: adafruit/Adafruit_MAX1704X
+          ref: 1.0.2
+          path: CustomAdafruit_MAX1704X
 
       - name: Configure TFT_eSPI
         run: |
