@@ -192,11 +192,12 @@ jobs:
       - name: Compile Marauder
         run: |
           export PATH="$HOME/.local/bin:$PATH"
+          grep -nE "configs_h|MARAUDER_ESP32_30P_18TFT|BUF_SIZE|DISPLAY_BUFFER_LIMIT" ./esp32_marauder/configs.h || true
           arduino-cli compile \
             --fqbn ${{ matrix.board.fbqn }} \
             --build-path ./build_out \
             --verbose \
-            --build-property "compiler.cpp.extra_flags=-D${{ matrix.board.flag }} -include $GITHUB_WORKSPACE/esp32_marauder/configs.h" \
+            --build-property "compiler.cpp.extra_flags=-D${{ matrix.board.flag }}" \
             ./esp32_marauder/esp32_marauder.ino
 
       - name: Upload Artifact
