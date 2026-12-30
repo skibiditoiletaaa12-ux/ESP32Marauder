@@ -95,10 +95,19 @@
 #define BUTTON_PADDING 6
 
 // Buffer & graph limits
-#define DISPLAY_BUFFER_LIMIT 20
-#define DUAL_BAND_CHANNELS 51
+#ifndef DISPLAY_BUFFER_LIMIT
+  #define DISPLAY_BUFFER_LIMIT 20
+#endif
+#ifndef DUAL_BAND_CHANNELS
+  #define DUAL_BAND_CHANNELS 51
+#endif
+#ifndef PKT_HALF
+  #define PKT_HALF (HEIGHT_1 / 2)
+#endif
+#ifndef PKT_AXIS_W
+  #define PKT_AXIS_W (SCREEN_WIDTH - 20)
+#endif
 #define PKT_HALF (HEIGHT_1 / 2)
 #define PKT_AXIS_W (SCREEN_WIDTH - 20)
-
 
 #endif
