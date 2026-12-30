@@ -189,6 +189,41 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           arduino-cli lib list
 
+      - name: Patch Linker Conflicts
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          ws_h = Path("esp32_marauder/WiFiScan.h")
+          txt_h = ws_h.read_text(encoding="utf-8", errors="ignore")
+          for var in ("connectionPending", "operationInProgress"):
+              txt_h = re.sub(
+                  rf'(?m)^(?!extern\b)\s*(?:volatile\s+)?bool\s+{var}\s*(?:=[^;]+)?;',
+                  f'extern volatile bool {var};',
+                  txt_h,
+              )
+          ws_h.write_text(txt_h, encoding="utf-8")
+
+          ws_cpp = Path("esp32_marauder/WiFiScan.cpp")
+          txt_cpp = ws_cpp.read_text(encoding="utf-8", errors="ignore")
+          for var in ("connectionPending", "operationInProgress"):
+              if not re.search(rf'(?m)^\s*(?:volatile\s+)?bool\s+{var}\s*=', txt_cpp):
+                  txt_cpp = f'volatile bool {var} = false;\n' + txt_cpp
+
+          pattern = re.compile(
+              r'(?ms)^[ \t]*(?:extern\s+"C"\s+)?int\s+ieee80211_raw_frame_sanity_check\s*\([^)]*\)\s*\{.*?^\}'
+          )
+          if pattern.search(txt_cpp) and "ESP_IDF_VERSION_MAJOR" not in txt_cpp:
+              txt_cpp = '#include "esp_idf_version.h"\n' + txt_cpp
+              txt_cpp = pattern.sub(
+                  r'#if defined(ESP_IDF_VERSION_MAJOR) && (ESP_IDF_VERSION_MAJOR < 5)\n\g<0>\n#endif',
+                  txt_cpp,
+                  count=1,
+              )
+          ws_cpp.write_text(txt_cpp, encoding="utf-8")
+          PY
+
       - name: Compile Marauder
         run: |
           export PATH="$HOME/.local/bin:$PATH"
